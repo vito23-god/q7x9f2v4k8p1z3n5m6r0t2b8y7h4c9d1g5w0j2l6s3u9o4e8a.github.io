@@ -4,7 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Checklist Viaggi</title>
-    <link rel="icon" type="image/svg+xml" href="aereo.jpg">
+    <!-- Inserisci qui la tua favicon, ad esempio favicon.png o favicon.ico -->
+    <link rel="icon" type="image/png" href="aereo.jpg">
+    <link rel="apple-touch-icon" href="icon-180.png">
+
     <style>
         :root {
             --main-color: #4a90e2;
@@ -459,16 +462,6 @@
                 loginError.style.display = '';
             }
         });
-
-        // Logout: aggiungi un bottone nel menu principale
-        const logoutBtn = document.createElement('button');
-        logoutBtn.textContent = 'Logout';
-        logoutBtn.addEventListener('click', function() {
-            localStorage.removeItem('isLoggedIn');
-            checkLogin();
-        });
-        document.querySelector('header nav').appendChild(logoutBtn);
-
         // NAVIGATION
         navHome.addEventListener('click', () => {
             navHome.classList.add('active');
