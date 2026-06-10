@@ -1,983 +1,892 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Checklist Viaggi</title>
-    <!-- Inserisci qui la tua favicon, ad esempio favicon.png o favicon.ico -->
-    <link rel="icon" type="image/png" href="aereo.jpg">
-    <link rel="apple-touch-icon" href="icon-180.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>🛒 La Mia Spesa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --font:'Nunito',sans-serif;
+  --bg:#FFF8F2;
+  --white:#FFFFFF;
+  --coral:#FF6B6B;
+  --orange:#FFA62B;
+  --green:#6BCB77;
+  --teal:#4ECDC4;
+  --yellow:#FFD93D;
+  --purple:#A29BFE;
+  --blue:#74B9FF;
+  --pink:#FD79A8;
+  --dark:#2D3436;
+  --muted:#636E72;
+  --r-sm:12px;--r:20px;--r-lg:28px;
+  --shadow-sm:0 2px 12px rgba(0,0,0,.06);
+  --shadow:0 8px 30px rgba(0,0,0,.08);
+  --shadow-lg:0 20px 60px rgba(0,0,0,.14);
+}
+html,body{height:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--dark);-webkit-font-smoothing:antialiased}
+.hidden{display:none!important}
 
-    <style>
-        :root {
-            --main-color: #4a90e2;
-        }
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0; padding: 0; background: #f9f9f9; color: #333;
-        }
-        header {
-            background: var(--main-color);
-            color: white;
-            padding: 10px 20px;
-            display: flex;
-            align-items: center;
-        }
-        header nav {
-            display: flex;
-            gap: 15px;
-            margin-left: auto;
-        }
-        header nav button {
-            background: transparent;
-            border: none;
-            color: white;
-            font-size: 16px;
-            cursor: pointer;
-        }
-        header nav button.active {
-            font-weight: bold;
-            text-decoration: underline;
-        }
-        main {
-            padding: 20px;
-        }
-        #yearFilter {
-            margin-bottom: 15px;
-        }
-        #yearFilter button {
-            margin-right: 8px;
-            background: #ddd;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-        #yearFilter button.active {
-            background: var(--main-color);
-            color: white;
-        }
-        .travel-card {
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 1px 4px rgb(0 0 0 / 0.1);
-            padding: 12px;
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            cursor: pointer;
-            outline: none;
-        }
-        .travel-card:focus {
-            box-shadow: 0 0 0 3px var(--main-color);
-        }
-        .travel-emoji {
-            font-size: 32px;
-            flex-shrink: 0;
-        }
-        .travel-info {
-            flex-grow: 1;
-            min-width: 0;
-        }
-        .travel-name {
-            font-weight: bold;
-            font-size: 18px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .travel-dates {
-            font-size: 14px;
-            color: #666;
-        }
-        .travel-buttons {
-            display: flex;
-            gap: 8px;
-            flex-shrink: 0;
-        }
-        .travel-buttons button {
-            background: none;
-            border: none;
-            font-size: 20px;
-            cursor: pointer;
-            padding: 2px 6px;
-            color: var(--main-color);
-        }
-        #travelDetail {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
-        }
-        #closeDetailBtn {
-            background: var(--main-color);
-            color: white;
-            border: none;
-            padding: 6px 14px;
-            border-radius: 6px;
-            cursor: pointer;
-            margin-bottom: 10px;
-        }
-        #travelTitle {
-            font-size: 24px;
-            font-weight: bold;
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        #subsectionTabs {
-            margin-bottom: 15px;
-        }
-        .subsection-tab {
-            background: #eee;
-            border: none;
-            padding: 6px 12px;
-            margin-right: 8px;
-            border-radius: 20px;
-            cursor: pointer;
-            font-size: 14px;
-        }
-        .subsection-tab.active {
-            background: var(--main-color);
-            color: white;
-        }
-        #sectionSelectWrapper {
-            margin-bottom: 10px;
-            position: relative;
-            width: 220px;
-        }
-        #sectionSelectBtn {
-            width: 100%;
-            padding: 8px 12px;
-            border: 1px solid #ccc;
-            background: white;
-            border-radius: 6px;
-            cursor: pointer;
-            text-align: left;
-        }
-        #sectionList {
-            display: none;
-            position: absolute;
-            top: 110%;
-            left: 0;
-            width: 100%;
-            max-height: 160px;
-            overflow-y: auto;
-            background: white;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            z-index: 10;
-        }
-        #sectionList.active {
-            display: block;
-        }
-        #sectionList div {
-            padding: 8px 12px;
-            cursor: pointer;
-        }
-        #sectionList div:hover,
-        #sectionList div:focus {
-            background: var(--main-color);
-            color: white;
-            outline: none;
-        }
-        form {
-            margin-bottom: 15px;
-        }
-        form input[type="text"],
-        form input[type="date"] {
-            padding: 6px 10px;
-            font-size: 14px;
-            width: calc(100% - 20px);
-            margin-bottom: 8px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-        }
-        form button[type="submit"] {
-            background: var(--main-color);
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 15px;
-        }
-        #itemsList ul {
-            list-style: none;
-            padding-left: 0;
-        }
-        #itemsList li {
-            background: #eee;
-            margin-bottom: 6px;
-            padding: 8px 12px;
-            border-radius: 5px;
-        }
-        /* Modal semplice */
-        #editTravelModal {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0,0,0,0.4);
-            align-items: center;
-            justify-content: center;
-            z-index: 999;
-        }
-        #editTravelModal.active {
-            display: flex;
-        }
-        #editTravelModal .modal-content {
-            background: white;
-            padding: 20px 30px;
-            border-radius: 8px;
-            width: 320px;
-            max-width: 90vw;
-        }
-        #editTravelModal h2 {
-            margin-top: 0;
-        }
-        #editTravelModal form input {
-            width: 100%;
-            margin-bottom: 10px;
-        }
-        #editTravelModal .buttons {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-        }
-        #editTravelModal button.cancel-btn {
-            background: #ccc;
-            color: #333;
-        }
-        .item {
-            background: #eee;
-            margin-bottom: 6px;
-            padding: 8px 12px;
-            border-radius: 5px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .item button {
-            background: none;
-            border: none;
-            font-size: 18px;
-            cursor: pointer;
-            color: var(--main-color);
-        }
-    </style>
+/* ── LOGIN ─────────────────────────────────────── */
+.login-page{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,#FF6B6B 0%,#FF8E53 50%,#FFA62B 100%);
+  padding:24px;position:relative;overflow:hidden
+}
+.login-page::before,.login-page::after{
+  content:'';position:absolute;border-radius:50%;background:rgba(255,255,255,.09)
+}
+.login-page::before{width:300px;height:300px;top:-100px;right:-80px}
+.login-page::after{width:180px;height:180px;bottom:-50px;left:-50px}
+.login-card{
+  background:#fff;border-radius:32px;padding:40px 32px;
+  width:100%;max-width:360px;
+  box-shadow:0 40px 80px rgba(200,60,60,.28);
+  position:relative;z-index:1;text-align:center
+}
+.login-logo{font-size:68px;display:block;margin-bottom:12px;animation:bobble 3s ease-in-out infinite}
+.login-title{font-size:26px;font-weight:900;margin-bottom:6px}
+.login-sub{font-size:14px;color:var(--muted);font-weight:600;margin-bottom:28px}
+.login-input{
+  display:block;width:100%;padding:14px 18px;
+  border:2.5px solid #F0F0F0;border-radius:var(--r-sm);
+  font-family:var(--font);font-size:15px;font-weight:600;color:var(--dark);
+  outline:none;background:#FAFAFA;margin-bottom:12px;
+  transition:border-color .2s,box-shadow .2s
+}
+.login-input:focus{border-color:var(--coral);background:#fff;box-shadow:0 0 0 4px rgba(255,107,107,.1)}
+.login-btn{
+  display:block;width:100%;padding:16px;
+  background:linear-gradient(135deg,var(--coral),var(--orange));
+  color:#fff;border:none;border-radius:var(--r-sm);
+  font-family:var(--font);font-size:16px;font-weight:800;cursor:pointer;
+  box-shadow:0 8px 24px rgba(255,107,107,.4);
+  transition:transform .2s,box-shadow .2s
+}
+.login-btn:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(255,107,107,.5)}
+.login-err{margin-top:12px;color:var(--coral);font-size:13px;font-weight:700;min-height:20px}
+
+/* ── APP SHELL ─────────────────────────────────── */
+.app-shell{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:90px}
+
+/* ── HEADER ────────────────────────────────────── */
+.header-gradient{
+  background:linear-gradient(135deg,#FF6B6B 0%,#FFA62B 100%);
+  padding:52px 20px 32px;position:relative;overflow:hidden;
+  border-radius:0 0 var(--r-lg) var(--r-lg)
+}
+.header-gradient::before,.header-gradient::after{content:'';position:absolute;border-radius:50%;background:rgba(255,255,255,.1)}
+.header-gradient::before{width:240px;height:240px;top:-90px;right:-70px}
+.header-gradient::after{width:130px;height:130px;bottom:-44px;left:20px}
+.header-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.hdr-txt{color:#fff}
+.hdr-sub{font-size:13px;font-weight:600;opacity:.85;margin-bottom:2px}
+.hdr-title{font-size:26px;font-weight:900;line-height:1.15}
+.hdr-actions{display:flex;gap:8px}
+.icon-btn{
+  width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.22);
+  border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:20px;color:#fff;transition:background .2s
+}
+.icon-btn:hover{background:rgba(255,255,255,.32)}
+/* detail header */
+.detail-hdr-row{display:flex;align-items:center;gap:12px;position:relative;z-index:1;margin-bottom:6px}
+.back-btn{
+  width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.22);
+  border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:20px;transition:background .2s;flex-shrink:0
+}
+.back-btn:hover{background:rgba(255,255,255,.32)}
+.detail-list-meta{color:#fff;flex:1}
+.detail-list-meta .dl-sub{font-size:13px;font-weight:600;opacity:.85}
+.detail-list-meta h2{font-size:22px;font-weight:900}
+
+/* ── PROGRESS WIDGET ───────────────────────────── */
+.progress-widget{
+  background:#fff;margin:16px;border-radius:var(--r);
+  padding:20px;box-shadow:var(--shadow)
+}
+.prog-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.prog-label{font-size:14px;font-weight:700}
+.prog-frac{font-size:14px;font-weight:900;color:var(--coral)}
+.prog-bar{height:10px;background:#F2F2F2;border-radius:100px;overflow:hidden;margin-bottom:16px}
+.prog-fill{
+  height:100%;background:linear-gradient(90deg,var(--coral),var(--orange));
+  border-radius:100px;transition:width .5s cubic-bezier(.4,0,.2,1);min-width:0
+}
+.prog-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.stat-box{background:#FFF5EC;border-radius:var(--r-sm);padding:12px 8px;text-align:center}
+.stat-n{font-size:22px;font-weight:900}
+.stat-l{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin-top:2px}
+
+/* ── CHIPS ─────────────────────────────────────── */
+.chips-scroll{overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;padding:4px 16px 12px}
+.chips-scroll::-webkit-scrollbar{display:none}
+.chips-row{display:flex;gap:8px;width:max-content}
+.chip{
+  padding:7px 14px;border-radius:100px;border:2.5px solid transparent;
+  font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer;
+  background:#fff;color:var(--muted);box-shadow:var(--shadow-sm);
+  display:flex;align-items:center;gap:5px;white-space:nowrap;
+  transition:all .2s
+}
+.chip.active{color:#fff}
+.chip-badge{background:rgba(255,255,255,.3);border-radius:100px;padding:1px 6px;font-size:11px;font-weight:800}
+
+/* ── ITEMS ─────────────────────────────────────── */
+.items-wrapper{padding:0 16px}
+.cat-group{margin-bottom:22px}
+.cat-group-hdr{display:flex;align-items:center;gap:12px;margin-bottom:10px;padding:0 2px}
+.cat-icon-badge{width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.cat-group-name{font-size:15px;font-weight:800;flex:1}
+.cat-count-badge{background:#F0F0F0;color:var(--muted);font-size:12px;font-weight:700;padding:3px 10px;border-radius:100px}
+
+.item-row{
+  background:#fff;border-radius:var(--r-sm);padding:13px 14px;margin-bottom:8px;
+  display:flex;align-items:center;gap:12px;box-shadow:var(--shadow-sm);
+  cursor:pointer;transition:transform .15s,box-shadow .15s,opacity .25s;
+  -webkit-tap-highlight-color:transparent
+}
+.item-row:hover{transform:translateY(-1px);box-shadow:0 4px 18px rgba(0,0,0,.09)}
+.item-row.checked{opacity:.55}
+.custom-check{
+  width:26px;height:26px;border-radius:8px;border:2.5px solid #DEDEDE;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;flex-shrink:0;font-size:14px
+}
+.item-row.checked .custom-check{border-color:transparent}
+.item-body{flex:1;min-width:0}
+.item-label{font-size:15px;font-weight:700;transition:all .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-row.checked .item-label{text-decoration:line-through;color:var(--muted)}
+.item-qty{font-size:12px;font-weight:600;color:var(--muted);margin-top:1px}
+.item-del{background:none;border:none;font-size:16px;cursor:pointer;padding:4px 6px;color:#DEDEDE;opacity:0;transition:opacity .2s,color .2s;line-height:1}
+.item-row:hover .item-del{opacity:1}
+.item-del:hover{color:var(--coral)}
+
+/* ── EMPTY STATE ───────────────────────────────── */
+.empty-box{text-align:center;padding:50px 20px}
+.empty-icon{font-size:72px;display:block;margin-bottom:16px;animation:float 3s ease-in-out infinite}
+.empty-title{font-size:20px;font-weight:800;margin-bottom:8px}
+.empty-body{font-size:14px;color:var(--muted);font-weight:600;line-height:1.6}
+
+/* ── HOME / LISTS ──────────────────────────────── */
+.home-section{padding:16px}
+.section-heading{font-size:18px;font-weight:900;margin-bottom:14px;padding:0 2px}
+.list-card{
+  background:#fff;border-radius:var(--r);padding:18px 20px;margin-bottom:12px;
+  display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);
+  cursor:pointer;transition:transform .2s,box-shadow .2s;
+  -webkit-tap-highlight-color:transparent;position:relative;overflow:hidden
+}
+.list-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.list-card-stripe{position:absolute;top:0;left:0;width:5px;height:100%;border-radius:4px 0 0 4px}
+.list-card-icon{width:54px;height:54px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.list-card-info{flex:1;min-width:0}
+.list-card-name{font-size:16px;font-weight:800}
+.list-card-meta{font-size:13px;font-weight:600;color:var(--muted);margin-top:3px}
+.list-prog-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.mini-prog{flex:1;height:6px;background:#F0F0F0;border-radius:100px;overflow:hidden}
+.mini-prog-fill{height:100%;border-radius:100px;transition:width .3s}
+.mini-prog-txt{font-size:11px;font-weight:700;color:var(--muted)}
+.list-card-btns{display:flex;flex-direction:column;gap:2px;flex-shrink:0}
+.list-act-btn{background:none;border:none;font-size:18px;cursor:pointer;padding:4px;color:#DEDEDE;opacity:0;transition:opacity .2s,color .2s;line-height:1}
+.list-card:hover .list-act-btn{opacity:1}
+.list-act-btn:hover{color:var(--coral)}
+.add-list-card{
+  background:#fff;border-radius:var(--r);padding:18px 20px;
+  display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-sm);
+  cursor:pointer;transition:all .2s;border:2.5px dashed #E8E0E0;
+  -webkit-tap-highlight-color:transparent
+}
+.add-list-card:hover{border-color:var(--coral);background:#FFF8F8}
+.add-list-plus{width:54px;height:54px;border-radius:18px;background:linear-gradient(135deg,var(--coral),var(--orange));display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;flex-shrink:0}
+.add-list-lbl{font-size:16px;font-weight:800;color:var(--coral)}
+
+/* ── FAB ───────────────────────────────────────── */
+.fab{
+  position:fixed;bottom:24px;right:20px;width:62px;height:62px;border-radius:50%;
+  background:linear-gradient(135deg,var(--coral),var(--orange));
+  border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:30px;color:#fff;box-shadow:0 8px 30px rgba(255,107,107,.55);
+  transition:transform .2s,box-shadow .2s;z-index:100;line-height:1
+}
+.fab:hover{transform:scale(1.08);box-shadow:0 14px 40px rgba(255,107,107,.65)}
+.fab:active{transform:scale(.96)}
+
+/* ── MODAL / BOTTOM SHEET ──────────────────────── */
+.modal-bg{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);
+  backdrop-filter:blur(3px);z-index:200;align-items:flex-end;justify-content:center
+}
+.modal-bg.active{display:flex;animation:fadeIn .2s ease}
+.bottom-sheet{
+  background:#fff;border-radius:30px 30px 0 0;padding:12px 24px 32px;
+  width:100%;max-width:480px;animation:slideUp .32s cubic-bezier(.33,1,.68,1);
+  max-height:90vh;overflow-y:auto
+}
+.sheet-handle{width:40px;height:4px;background:#E8E8E8;border-radius:100px;margin:8px auto 24px}
+.sheet-title{font-size:22px;font-weight:900;margin-bottom:22px}
+.form-field{margin-bottom:18px}
+.field-label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:8px}
+.field-input{
+  display:block;width:100%;padding:14px 16px;border:2.5px solid #F0F0F0;
+  border-radius:var(--r-sm);font-family:var(--font);font-size:15px;font-weight:600;
+  color:var(--dark);background:#FAFAFA;outline:none;
+  transition:border-color .2s,box-shadow .2s,background .2s
+}
+.field-input:focus{border-color:var(--coral);background:#fff;box-shadow:0 0 0 4px rgba(255,107,107,.1)}
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cat-tile{
+  padding:10px 6px;border-radius:14px;border:2.5px solid transparent;
+  cursor:pointer;text-align:center;background:#F5F5F5;transition:all .18s
+}
+.cat-tile:hover{background:#EDEDEF}
+.cat-tile.selected{background:#fff;transform:scale(1.06)}
+.tile-emoji{font-size:26px;display:block;margin-bottom:4px;line-height:1}
+.tile-name{font-size:10px;font-weight:700;color:var(--muted)}
+.emoji-row{display:flex;gap:8px;flex-wrap:wrap}
+.emoji-pick{
+  width:44px;height:44px;border-radius:12px;border:2.5px solid transparent;
+  background:#F5F5F5;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:24px;transition:all .18s
+}
+.emoji-pick:hover{background:#EDEDEF}
+.emoji-pick.selected{background:#fff}
+.color-row{display:flex;gap:10px;flex-wrap:wrap}
+.color-dot{width:36px;height:36px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all .18s;position:relative}
+.color-dot.selected{border-color:var(--dark);transform:scale(1.18)}
+.submit-btn{
+  display:block;width:100%;padding:16px;
+  background:linear-gradient(135deg,var(--coral),var(--orange));
+  color:#fff;border:none;border-radius:var(--r-sm);
+  font-family:var(--font);font-size:16px;font-weight:800;cursor:pointer;
+  box-shadow:0 8px 24px rgba(255,107,107,.3);margin-top:8px;
+  transition:transform .2s,box-shadow .2s
+}
+.submit-btn:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(255,107,107,.4)}
+
+/* ── CELEBRATION ───────────────────────────────── */
+.celeb-banner{
+  margin:16px;background:linear-gradient(135deg,#FFE66D,#FFA62B);
+  border-radius:var(--r);padding:20px;text-align:center;display:none
+}
+.celeb-banner.visible{display:block;animation:fadeIn .5s ease}
+.celeb-emoji{font-size:48px;animation:bobble 1s infinite;display:block;margin-bottom:8px}
+.celeb-text{font-size:18px;font-weight:900;color:var(--dark)}
+
+/* ── ANIMATIONS ────────────────────────────────── */
+@keyframes bobble{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{transform:translateY(100%);opacity:.8}to{transform:translateY(0);opacity:1}}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.22)}100%{transform:scale(1)}}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#E0E0E0;border-radius:100px}
+</style>
 </head>
 <body>
-    <section id="loginSection" aria-label="Login" style="display:none; max-width:350px; margin:40px auto;">
-        <h2>Login</h2>
-        <form id="loginForm">
-            <input type="text" id="loginUser" placeholder="Username" required autocomplete="username" style="width:100%;margin-bottom:8px;" />
-            <input type="password" id="loginPass" placeholder="Password" required autocomplete="current-password" style="width:100%;margin-bottom:8px;" />
-            <button type="submit" style="width:100%;">Accedi</button>
-        </form>
-        <div id="loginError" style="color:red; margin-top:8px; display:none;"></div>
-    </section>
 
-    <div id="mainAppWrapper">
-        <header>
-            <h1>Checklist Viaggi</h1>
-            <nav aria-label="Menu principale">
-                <button id="navHome" class="active">Home</button>
-                <button id="navAdd">Nuovo Viaggio</button>
-            </nav>
-        </header>
+<!-- ════════════════════════════════════════ LOGIN -->
+<div id="viewLogin">
+  <div class="login-page">
+    <div class="login-card">
+      <span class="login-logo">🛒</span>
+      <h1 class="login-title">La Mia Spesa</h1>
+      <p class="login-sub">Accedi per gestire le tue liste</p>
+      <form id="loginForm">
+        <input class="login-input" id="loginUser" type="text" placeholder="Username" autocomplete="username" required>
+        <input class="login-input" id="loginPass" type="password" placeholder="Password" autocomplete="current-password" required>
+        <button class="login-btn" type="submit">Accedi 🚀</button>
+      </form>
+      <div class="login-err" id="loginErr"></div>
+    </div>
+  </div>
+</div>
 
-        <main>
-            <!-- FILTRO ANNI -->
-            <div id="yearFilter" role="group" aria-label="Filtro per anno"></div>
+<!-- ════════════════════════════════════════ APP -->
+<div id="viewApp" class="hidden">
+<div class="app-shell">
 
-            <!-- HOME (LISTA VIAGGI) -->
-            <section id="homeSection" aria-label="Lista viaggi">
-                <div id="travelList" role="list"></div>
-            </section>
-
-            <!-- AGGIUNGI VIAGGIO -->
-            <section id="addTravelSection" aria-label="Aggiungi nuovo viaggio" hidden>
-                <form id="addTravelForm" aria-label="Modulo aggiunta viaggio">
-                    <input type="text" name="newTravelName" placeholder="Nome viaggio" required aria-required="true" />
-                    <input type="date" name="newTravelDate" required aria-required="true" aria-label="Data di inizio viaggio" />
-                    <input type="date" name="newTravelEndDate" aria-label="Data di fine viaggio (opzionale)" />
-                    <input type="text" name="newTravelEmoji" maxlength="2" placeholder="Emoji" aria-label="Emoji rappresentativa del viaggio" />
-                    <button type="submit">Aggiungi Viaggio</button>
-                </form>
-            </section>
-
-            <!-- DETTAGLIO VIAGGIO -->
-            <section id="travelDetail" aria-label="Dettaglio viaggio" hidden>
-                <button id="closeDetailBtn" aria-label="Chiudi dettaglio viaggio">Chiudi</button>
-                <div id="travelTitle"></div>
-
-                <nav id="subsectionTabs" role="tablist" aria-label="Sottosezioni viaggio"></nav>
-
-                <form id="addSubsectionForm" aria-label="Aggiungi sottosezione">
-                    <input id="newSubsectionNameInput" type="text" placeholder="Nome sottosezione" required aria-required="true" />
-                    <input id="newSubsectionEmojiInput" type="text" maxlength="2" placeholder="Emoji sottosezione" />
-                    <button type="submit">Aggiungi Sottosezione</button>
-                </form>
-
-                <form id="addItemForm" aria-label="Aggiungi oggetto">
-                    <input id="newItemNameInput" type="text" placeholder="Nome oggetto" required aria-required="true" />
-                    <div id="sectionSelectWrapper" aria-haspopup="listbox" aria-expanded="false">
-                        <button type="button" id="sectionSelectBtn" aria-label="Seleziona sottosezione per l'oggetto">Seleziona sottosezione</button>
-                        <div id="sectionList" role="listbox" tabindex="-1" aria-label="Lista sottosezioni"></div>
-                    </div>
-                    <button type="submit">Aggiungi Oggetto</button>
-                </form>
-
-                <div id="itemsList" aria-live="polite"></div>
-            </section>
-        </main>
-
-        <!-- MODALE MODIFICA VIAGGIO -->
-        <div id="editTravelModal" role="dialog" aria-modal="true" aria-labelledby="editTravelTitle">
-            <div class="modal-content">
-                <h2 id="editTravelTitle">Modifica Viaggio</h2>
-                <form id="editTravelForm">
-                    <input id="editTravelName" type="text" placeholder="Nome viaggio" required aria-required="true" />
-                    <input id="editTravelDate" type="date" required aria-required="true" />
-                    <input id="editTravelEndDate" type="date" />
-                    <input id="editTravelEmoji" type="text" maxlength="2" placeholder="Emoji" />
-                    <div class="buttons">
-                        <button type="button" class="cancel-btn">Annulla</button>
-                        <button type="submit">Salva</button>
-                    </div>
-                </form>
-            </div>
+  <!-- ── VIEW: HOME ── -->
+  <div id="viewHome">
+    <header class="header-gradient">
+      <div class="header-top">
+        <div class="hdr-txt">
+          <div class="hdr-sub">Ciao! 👋</div>
+          <h1 class="hdr-title">Le mie liste</h1>
         </div>
+        <div class="hdr-actions">
+          <button class="icon-btn" id="logoutBtn" title="Esci">🚪</button>
+        </div>
+      </div>
+    </header>
+    <div class="home-section">
+      <div class="section-heading">Le tue liste 🗒️</div>
+      <div id="listsContainer"></div>
+      <div class="add-list-card" id="addListCard">
+        <div class="add-list-plus">➕</div>
+        <div class="add-list-lbl">Nuova lista della spesa</div>
+      </div>
+    </div>
+  </div>
 
+  <!-- ── VIEW: DETAIL ── -->
+  <div id="viewDetail" class="hidden">
+    <header class="header-gradient">
+      <div class="detail-hdr-row">
+        <button class="back-btn" id="backBtn">←</button>
+        <div class="detail-list-meta">
+          <div class="dl-sub" id="detailSub"></div>
+          <h2 id="detailTitle"></h2>
+        </div>
+        <button class="icon-btn" id="deleteListBtn" title="Elimina lista">🗑️</button>
+      </div>
+    </header>
+
+    <div class="celeb-banner" id="celebBanner">
+      <span class="celeb-emoji">🎉</span>
+      <div class="celeb-text">Lista completata! Ottimo lavoro!</div>
     </div>
 
-    <script>
-        // UTILITIES
-        function generateId() {
-            return '_' + Math.random().toString(36).substr(2, 9);
+    <div class="progress-widget" id="progressWidget">
+      <div class="prog-top">
+        <div class="prog-label">Progresso della spesa</div>
+        <div class="prog-frac" id="progFrac">0/0</div>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+      <div class="prog-stats">
+        <div class="stat-box"><div class="stat-n" id="statTotal">0</div><div class="stat-l">Totale</div></div>
+        <div class="stat-box"><div class="stat-n" id="statDone">0</div><div class="stat-l">Nel carrello</div></div>
+        <div class="stat-box"><div class="stat-n" id="statLeft">0</div><div class="stat-l">Mancanti</div></div>
+      </div>
+    </div>
+
+    <div class="chips-scroll">
+      <div class="chips-row" id="chipsRow"></div>
+    </div>
+
+    <div class="items-wrapper" id="itemsWrapper"></div>
+  </div>
+
+  <!-- FAB -->
+  <button class="fab hidden" id="fab">+</button>
+
+</div><!-- /app-shell -->
+</div><!-- /viewApp -->
+
+<!-- ════════════════════════════════════════ MODALS -->
+
+<!-- Add List -->
+<div class="modal-bg" id="modalAddList">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Nuova lista 🛍️</div>
+    <form id="formAddList">
+      <div class="form-field">
+        <label class="field-label">Nome lista</label>
+        <input class="field-input" id="newListName" type="text" placeholder="Es. Spesa del weekend" required>
+      </div>
+      <div class="form-field">
+        <label class="field-label">Scegli un'emoji</label>
+        <div class="emoji-row" id="emojiPicker"></div>
+      </div>
+      <div class="form-field">
+        <label class="field-label">Colore</label>
+        <div class="color-row" id="colorPicker"></div>
+      </div>
+      <button class="submit-btn" type="submit">Crea lista ✨</button>
+    </form>
+  </div>
+</div>
+
+<!-- Add Item -->
+<div class="modal-bg" id="modalAddItem">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Aggiungi prodotto 🥑</div>
+    <form id="formAddItem">
+      <div class="form-field">
+        <label class="field-label">Prodotto</label>
+        <input class="field-input" id="newItemName" type="text" placeholder="Es. Mozzarella, Pane, Latte…" required>
+      </div>
+      <div class="form-field">
+        <label class="field-label">Quantità (opzionale)</label>
+        <input class="field-input" id="newItemQty" type="text" placeholder="Es. 2 pz, 500g, 1 L">
+      </div>
+      <div class="form-field">
+        <label class="field-label">Categoria</label>
+        <div class="cat-grid" id="catPicker"></div>
+      </div>
+      <button class="submit-btn" type="submit">Aggiungi al carrello 🛒</button>
+    </form>
+  </div>
+</div>
+
+<script>
+// ════════════════ DATA ════════════════
+const CATS = [
+  {id:'frutta',    name:'Frutta',      emoji:'🍎', color:'#6BCB77', bg:'#E8F9EA'},
+  {id:'verdura',   name:'Verdura',     emoji:'🥦', color:'#4ECDC4', bg:'#E4F8F7'},
+  {id:'latticini', name:'Latticini',   emoji:'🧀', color:'#FFD93D', bg:'#FFFAE0'},
+  {id:'carne',     name:'Carne',       emoji:'🥩', color:'#FF6B6B', bg:'#FFE8E8'},
+  {id:'pane',      name:'Pane',        emoji:'🍞', color:'#FFA62B', bg:'#FFF0DC'},
+  {id:'dispensa',  name:'Dispensa',    emoji:'🫙', color:'#A29BFE', bg:'#EEF0FF'},
+  {id:'bevande',   name:'Bevande',     emoji:'🥤', color:'#74B9FF', bg:'#E8F2FF'},
+  {id:'pulizia',   name:'Casa & Cura', emoji:'🧹', color:'#55EFC4', bg:'#DFFFF5'},
+  {id:'altro',     name:'Altro',       emoji:'✨', color:'#B2BEC3', bg:'#F4F5F6'},
+];
+
+const LIST_EMOJIS = ['🛒','🥑','🍕','🏠','🎉','🌮','🍺','🥗','🎁','🌿'];
+const LIST_COLORS = [
+  {from:'#FF6B6B',to:'#FFA62B'},
+  {from:'#6BCB77',to:'#4ECDC4'},
+  {from:'#A29BFE',to:'#FD79A8'},
+  {from:'#74B9FF',to:'#A29BFE'},
+  {from:'#FFD93D',to:'#FFA62B'},
+];
+
+// ════════════════ STATE ═══════════════
+let state = {
+  lists: [],
+  currentListId: null,
+  catFilter: 'all',
+  selectedEmoji: LIST_EMOJIS[0],
+  selectedColor: 0,
+  selectedCat: CATS[0].id,
+};
+
+function saveState() {
+  localStorage.setItem('groceryState', JSON.stringify({lists: state.lists}));
+}
+function loadState() {
+  const s = localStorage.getItem('groceryState');
+  if (s) { const p = JSON.parse(s); state.lists = p.lists || []; }
+}
+function uid() { return '_' + Math.random().toString(36).substr(2,9); }
+
+// ════════════════ AUTH ════════════════
+const VALID_USER = 'vito__2312.07';
+const VALID_PASS = 'Vitantonio___122307';
+
+function checkAuth() {
+  if (localStorage.getItem('isLoggedIn') === 'true') {
+    show('viewApp'); hide('viewLogin');
+    renderHome();
+  } else {
+    show('viewLogin'); hide('viewApp');
+  }
+}
+
+document.getElementById('loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const u = document.getElementById('loginUser').value;
+  const p = document.getElementById('loginPass').value;
+  if (u === VALID_USER && p === VALID_PASS) {
+    localStorage.setItem('isLoggedIn','true');
+    document.getElementById('loginErr').textContent = '';
+    checkAuth();
+  } else {
+    document.getElementById('loginErr').textContent = '❌ Credenziali non valide';
+  }
+});
+
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  if (confirm('Vuoi uscire?')) {
+    localStorage.removeItem('isLoggedIn');
+    checkAuth();
+  }
+});
+
+// ════════════════ VIEWS ═══════════════
+function show(id) { document.getElementById(id).classList.remove('hidden'); }
+function hide(id) { document.getElementById(id).classList.add('hidden'); }
+
+function goHome() {
+  show('viewHome'); hide('viewDetail');
+  hide('fab');
+  state.currentListId = null;
+  state.catFilter = 'all';
+  renderHome();
+}
+
+function goDetail(listId) {
+  hide('viewHome'); show('viewDetail');
+  show('fab');
+  state.currentListId = listId;
+  state.catFilter = 'all';
+  renderDetail();
+}
+
+// ════════════════ HOME ════════════════
+function renderHome() {
+  const container = document.getElementById('listsContainer');
+  container.innerHTML = '';
+
+  if (state.lists.length === 0) {
+    container.innerHTML = `
+      <div class="empty-box">
+        <span class="empty-icon">🛒</span>
+        <div class="empty-title">Nessuna lista ancora!</div>
+        <div class="empty-body">Crea la tua prima lista<br>della spesa qui sotto.</div>
+      </div>`;
+    return;
+  }
+
+  state.lists.forEach(list => {
+    const total = list.items.length;
+    const done = list.items.filter(i => i.checked).length;
+    const pct = total ? Math.round(done/total*100) : 0;
+    const grad = `linear-gradient(135deg,${LIST_COLORS[list.colorIdx||0].from},${LIST_COLORS[list.colorIdx||0].to})`;
+
+    const card = document.createElement('div');
+    card.className = 'list-card';
+    card.innerHTML = `
+      <div class="list-card-stripe" style="background:${grad}"></div>
+      <div class="list-card-icon" style="background:${grad}">${list.emoji||'🛒'}</div>
+      <div class="list-card-info">
+        <div class="list-card-name">${esc(list.name)}</div>
+        <div class="list-card-meta">${total} prodott${total===1?'o':'i'}</div>
+        <div class="list-prog-row">
+          <div class="mini-prog">
+            <div class="mini-prog-fill" style="width:${pct}%;background:${grad}"></div>
+          </div>
+          <div class="mini-prog-txt">${done}/${total}</div>
+        </div>
+      </div>
+      <div class="list-card-btns">
+        <button class="list-act-btn" data-del="${list.id}" title="Elimina">🗑️</button>
+      </div>`;
+    card.addEventListener('click', e => {
+      if (e.target.closest('[data-del]')) return;
+      goDetail(list.id);
+    });
+    card.querySelector('[data-del]').addEventListener('click', e => {
+      e.stopPropagation();
+      if (confirm(`Eliminare la lista "${list.name}"?`)) {
+        state.lists = state.lists.filter(l => l.id !== list.id);
+        saveState();
+        renderHome();
+      }
+    });
+    container.appendChild(card);
+  });
+}
+
+// ════════════════ DETAIL ══════════════
+function getCurrentList() {
+  return state.lists.find(l => l.id === state.currentListId);
+}
+
+function renderDetail() {
+  const list = getCurrentList();
+  if (!list) return goHome();
+
+  const grad = `linear-gradient(135deg,${LIST_COLORS[list.colorIdx||0].from},${LIST_COLORS[list.colorIdx||0].to})`;
+  document.querySelector('.header-gradient').style.background = grad;
+
+  document.getElementById('detailSub').textContent = `${list.emoji||'🛒'} Lista della spesa`;
+  document.getElementById('detailTitle').textContent = list.name;
+
+  renderProgress(list);
+  renderChips(list);
+  renderItems(list);
+}
+
+function renderProgress(list) {
+  const total = list.items.length;
+  const done = list.items.filter(i => i.checked).length;
+  const left = total - done;
+  const pct = total ? Math.round(done/total*100) : 0;
+
+  document.getElementById('progFrac').textContent = `${done}/${total}`;
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statDone').textContent = done;
+  document.getElementById('statLeft').textContent = left;
+
+  const celeb = document.getElementById('celebBanner');
+  if (total > 0 && done === total) {
+    celeb.classList.add('visible');
+  } else {
+    celeb.classList.remove('visible');
+  }
+}
+
+function renderChips(list) {
+  const row = document.getElementById('chipsRow');
+  row.innerHTML = '';
+
+  const usedCats = [...new Set(list.items.map(i => i.cat))];
+
+  // "Tutti" chip
+  const allChip = makeChip('all', '🛒', 'Tutti', list.items.length);
+  row.appendChild(allChip);
+
+  CATS.filter(c => usedCats.includes(c.id)).forEach(cat => {
+    const count = list.items.filter(i => i.cat === cat.id).length;
+    row.appendChild(makeChip(cat.id, cat.emoji, cat.name, count, cat.color));
+  });
+}
+
+function makeChip(id, emoji, name, count, color) {
+  const chip = document.createElement('button');
+  chip.className = 'chip' + (state.catFilter === id ? ' active' : '');
+  if (state.catFilter === id && color) chip.style.background = color;
+  if (state.catFilter === id && !color) chip.style.background = '#2D3436';
+  chip.innerHTML = `${emoji} ${name} <span class="chip-badge">${count}</span>`;
+  chip.addEventListener('click', () => {
+    state.catFilter = id;
+    renderChips(getCurrentList());
+    renderItems(getCurrentList());
+  });
+  return chip;
+}
+
+function renderItems(list) {
+  const wrapper = document.getElementById('itemsWrapper');
+  wrapper.innerHTML = '';
+
+  let items = list.items;
+  if (state.catFilter !== 'all') {
+    items = items.filter(i => i.cat === state.catFilter);
+  }
+
+  if (items.length === 0) {
+    wrapper.innerHTML = `
+      <div class="empty-box">
+        <span class="empty-icon">🥕</span>
+        <div class="empty-title">Nessun prodotto!</div>
+        <div class="empty-body">Premi <strong>+</strong> per aggiungere<br>il primo prodotto alla lista.</div>
+      </div>`;
+    return;
+  }
+
+  // Group by category
+  const grouped = {};
+  items.forEach(item => {
+    if (!grouped[item.cat]) grouped[item.cat] = [];
+    grouped[item.cat].push(item);
+  });
+
+  Object.keys(grouped).forEach(catId => {
+    const cat = CATS.find(c => c.id === catId) || CATS[CATS.length-1];
+    const catItems = grouped[catId];
+
+    const group = document.createElement('div');
+    group.className = 'cat-group';
+
+    const hdr = document.createElement('div');
+    hdr.className = 'cat-group-hdr';
+    hdr.innerHTML = `
+      <div class="cat-icon-badge" style="background:${cat.bg}">${cat.emoji}</div>
+      <div class="cat-group-name" style="color:${cat.color}">${cat.name}</div>
+      <div class="cat-count-badge">${catItems.length}</div>`;
+    group.appendChild(hdr);
+
+    catItems.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'item-row' + (item.checked ? ' checked' : '');
+      row.innerHTML = `
+        <div class="custom-check" style="${item.checked ? `background:${cat.color}` : ''}">
+          ${item.checked ? '✓' : ''}
+        </div>
+        <div class="item-body">
+          <div class="item-label">${esc(item.name)}</div>
+          ${item.qty ? `<div class="item-qty">📦 ${esc(item.qty)}</div>` : ''}
+        </div>
+        <button class="item-del" data-id="${item.id}" title="Rimuovi">✕</button>`;
+
+      // Toggle check
+      row.addEventListener('click', e => {
+        if (e.target.closest('.item-del')) return;
+        item.checked = !item.checked;
+        saveState();
+        renderProgress(list);
+        renderChips(list);
+        // Animate
+        row.classList.toggle('checked', item.checked);
+        const check = row.querySelector('.custom-check');
+        if (item.checked) {
+          check.style.background = cat.color;
+          check.textContent = '✓';
+          check.style.animation = 'pop .3s ease';
+          setTimeout(() => check.style.animation = '', 300);
+        } else {
+          check.style.background = '';
+          check.textContent = '';
         }
-
-        function formatDateEU(dateStr) {
-            if (!dateStr) return '';
-            const d = new Date(dateStr);
-            if (isNaN(d)) return '';
-            const day = String(d.getDate()).padStart(2, '0');
-            const month = String(d.getMonth() + 1).padStart(2, '0');
-            const year = d.getFullYear();
-            return `${day}.${month}.${year}`;
-        }
-
-        // DATI
-        const data = {
-            travels: [],
-            currentTravelId: null,
-            currentSubsectionFilter: null,
-            currentYearFilter: null,
-        };
-
-        // LOAD / SAVE
-        function saveData() {
-            localStorage.setItem('travelData', JSON.stringify(data));
-        }
-        function loadData() {
-            const saved = localStorage.getItem('travelData');
-            if (saved) {
-                Object.assign(data, JSON.parse(saved));
-            }
-        }
-
-        // ELEMENTI DOM
-        const navHome = document.getElementById('navHome');
-        const navAdd = document.getElementById('navAdd');
-        const homeSection = document.getElementById('homeSection');
-        const addTravelSection = document.getElementById('addTravelSection');
-        const travelListDiv = document.getElementById('travelList');
-        const yearFilterDiv = document.getElementById('yearFilter');
-
-        const addTravelForm = document.getElementById('addTravelForm');
-        const newTravelNameInput = addTravelForm.elements['newTravelName'];
-        const newTravelDateInput = addTravelForm.elements['newTravelDate'];
-        const newTravelEndDateInput = addTravelForm.elements['newTravelEndDate'];
-        const newTravelEmojiInput = addTravelForm.elements['newTravelEmoji'];
-
-        const travelDetailSection = document.getElementById('travelDetail');
-        const closeDetailBtn = document.getElementById('closeDetailBtn');
-        const travelTitleDiv = document.getElementById('travelTitle');
-
-        const subsectionTabsDiv = document.getElementById('subsectionTabs');
-        const addSubsectionForm = document.getElementById('addSubsectionForm');
-        const newSubsectionNameInput = document.getElementById('newSubsectionNameInput');
-        const newSubsectionEmojiInput = document.getElementById('newSubsectionEmojiInput');
-
-        const addItemForm = document.getElementById('addItemForm');
-        const newItemNameInput = document.getElementById('newItemNameInput');
-        const sectionSelectWrapper = document.getElementById('sectionSelectWrapper');
-        const sectionSelectBtn = document.getElementById('sectionSelectBtn');
-        const sectionListDiv = document.getElementById('sectionList');
-
-        const itemsListDiv = document.getElementById('itemsList');
-
-        // MODALE MODIFICA VIAGGIO
-        const editTravelModal = document.getElementById('editTravelModal');
-        const editTravelForm = document.getElementById('editTravelForm');
-        const editTravelName = document.getElementById('editTravelName');
-        const editTravelDate = document.getElementById('editTravelDate');
-        const editTravelEndDate = document.getElementById('editTravelEndDate');
-        const editTravelEmoji = document.getElementById('editTravelEmoji');
-        const cancelEditBtn = editTravelModal.querySelector('.cancel-btn');
-
-        // LOGIN
-        const loginSection = document.getElementById('loginSection');
-        const loginForm = document.getElementById('loginForm');
-        const loginUser = document.getElementById('loginUser');
-        const loginPass = document.getElementById('loginPass');
-        const loginError = document.getElementById('loginError');
-        const mainAppWrapper = document.getElementById('mainAppWrapper');
-
-        // Credenziali hardcoded (puoi cambiarle)
-        const VALID_USER = 'vito__2312.07';
-        const VALID_PASS = 'Vitantonio___122307';
-
-        function checkLogin() {
-            const logged = localStorage.getItem('isLoggedIn') === 'true';
-            if (logged) {
-                loginSection.style.display = 'none';
-                mainAppWrapper.style.display = '';
-            } else {
-                loginSection.style.display = '';
-                mainAppWrapper.style.display = 'none';
-            }
-        }
-
-        loginForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            if (loginUser.value === VALID_USER && loginPass.value === VALID_PASS) {
-                localStorage.setItem('isLoggedIn', 'true');
-                loginError.style.display = 'none';
-                checkLogin();
-            } else {
-                loginError.textContent = 'Credenziali non valide';
-                loginError.style.display = '';
-            }
-        });
-        // NAVIGATION
-        navHome.addEventListener('click', () => {
-            navHome.classList.add('active');
-            navAdd.classList.remove('active');
-            homeSection.hidden = false;
-            addTravelSection.hidden = true;
-            travelDetailSection.hidden = true;
-        });
-        navAdd.addEventListener('click', () => {
-            navAdd.classList.add('active');
-            navHome.classList.remove('active');
-            homeSection.hidden = true;
-            addTravelSection.hidden = false;
-            travelDetailSection.hidden = true;
-            addTravelForm.reset();
-            // Ensure all form fields are enabled
-            Array.from(addTravelForm.elements).forEach(el => el.disabled = false);
-        });
-
-        // FUNZIONE CREAZIONE VIAGGIO
-        addTravelForm.addEventListener('submit', e => {
-            e.preventDefault();
-            const name = newTravelNameInput.value.trim();
-            const date = newTravelDateInput.value;
-            const endDate = newTravelEndDateInput.value || null;
-            const emoji = newTravelEmojiInput.value.trim() || '🧳';
-
-            if (!name || !date) {
-                alert('Nome e data di partenza sono obbligatori.');
-                return;
-            }
-
-            // Creo nuovo viaggio
-            const newTravel = {
-                id: generateId(),
-                name,
-                date,
-                endDate,
-                emoji,
-                subsections: [],
-                items: [],
-            };
-
-            data.travels.push(newTravel);
-            saveData();
-
-            // Torno alla home e aggiorno
-            navHome.click();
-
-            // Aggiorno filtro anno (se serve)
-            renderYearFilter();
-
-            renderTravelList();
-        });
-
-        // FUNZIONE RENDER FILTRO ANNI
-        function renderYearFilter() {
-            const years = Array.from(new Set(data.travels.map(t => new Date(t.date).getFullYear()))).sort((a, b) => b - a);
-            yearFilterDiv.innerHTML = '';
-            if (years.length === 0) return;
-
-            // Bottone "Tutti"
-            const allBtn = document.createElement('button');
-            allBtn.textContent = 'Tutti';
-            allBtn.classList.toggle('active', data.currentYearFilter === null);
-            allBtn.addEventListener('click', () => {
-                data.currentYearFilter = null;
-                renderYearFilter();
-                renderTravelList();
-            });
-            yearFilterDiv.appendChild(allBtn);
-
-            for (const y of years) {
-                const btn = document.createElement('button');
-                btn.textContent = y;
-                btn.classList.toggle('active', data.currentYearFilter === y);
-                btn.addEventListener('click', () => {
-                    data.currentYearFilter = y;
-                    renderYearFilter();
-                    renderTravelList();
-                });
-                yearFilterDiv.appendChild(btn);
-            }
-        }
-
-        // FUNZIONE RENDER LISTA VIAGGI
-        function renderTravelList() {
-            travelListDiv.innerHTML = '';
-            let travelsToShow = data.travels;
-
-            if (data.currentYearFilter !== null) {
-                travelsToShow = travelsToShow.filter(t => new Date(t.date).getFullYear() === data.currentYearFilter);
-            }
-
-            if (travelsToShow.length === 0) {
-                travelListDiv.innerHTML = '<p>Nessun viaggio trovato.</p>';
-                return;
-            }
-
-            for (const travel of travelsToShow) {
-                const card = document.createElement('div');
-                card.className = 'travel-card';
-                card.tabIndex = 0;
-
-                // Emoji
-                const emojiSpan = document.createElement('span');
-                emojiSpan.className = 'travel-emoji';
-                emojiSpan.textContent = travel.emoji || '🧳';
-                card.appendChild(emojiSpan);
-
-                // Info
-                const infoDiv = document.createElement('div');
-                infoDiv.className = 'travel-info';
-
-                const nameDiv = document.createElement('div');
-                nameDiv.className = 'travel-name';
-                nameDiv.title = travel.name;
-                nameDiv.textContent = travel.name;
-                infoDiv.appendChild(nameDiv);
-
-                const datesDiv = document.createElement('div');
-                datesDiv.className = 'travel-dates';
-                datesDiv.textContent = formatDateEU(travel.date) + (travel.endDate ? ' - ' + formatDateEU(travel.endDate) : '');
-                infoDiv.appendChild(datesDiv);
-
-                card.appendChild(infoDiv);
-
-                // Pulsanti azioni
-                const buttonsDiv = document.createElement('div');
-                buttonsDiv.className = 'travel-buttons';
-
-                // Bottone modifica
-                const editBtn = document.createElement('button');
-                editBtn.title = 'Modifica viaggio';
-                editBtn.innerHTML = '✏️';
-                editBtn.addEventListener('click', e => {
-                    e.stopPropagation();
-                    openEditTravelModal(travel.id);
-                });
-                buttonsDiv.appendChild(editBtn);
-
-                // Bottone elimina
-                const deleteBtn = document.createElement('button');
-                deleteBtn.title = 'Elimina viaggio';
-                deleteBtn.innerHTML = '🗑️';
-                deleteBtn.addEventListener('click', e => {
-                    e.stopPropagation();
-                    if (confirm(`Eliminare il viaggio "${travel.name}"?`)) {
-                        data.travels = data.travels.filter(t => t.id !== travel.id);
-                        saveData();
-                        renderTravelList();
-                        renderYearFilter();
-                        if (data.currentTravelId === travel.id) {
-                            data.currentTravelId = null;
-                            travelDetailSection.hidden = true;
-                        }
-                    }
-                });
-                buttonsDiv.appendChild(deleteBtn);
-
-                card.appendChild(buttonsDiv);
-
-                // Click per aprire dettaglio
-                card.addEventListener('click', () => {
-                    openTravelDetail(travel.id);
-                });
-                card.addEventListener('keydown', e => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        openTravelDetail(travel.id);
-                    }
-                });
-
-                travelListDiv.appendChild(card);
-            }
-        }
-
-        // APRI DETTAGLIO VIAGGIO
-        function openTravelDetail(id) {
-            const travel = data.travels.find(t => t.id === id);
-            if (!travel) return;
-
-            data.currentTravelId = id;
-            data.currentSubsectionFilter = null;
-
-            // Titolo
-            travelTitleDiv.textContent = `${travel.emoji || '🧳'} ${travel.name} (${formatDateEU(travel.date)}${travel.endDate ? ' - ' + formatDateEU(travel.endDate) : ''})`;
-
-            // Mostro sezioni e items
-            renderSubsectionTabs(travel);
-            renderItemsList(travel);
-
-            // Mostro dettaglio e nascondo altre sezioni
-            homeSection.hidden = true;
-            addTravelSection.hidden = true;
-            travelDetailSection.hidden = false;
-        }
-
-        closeDetailBtn.addEventListener('click', () => {
-            travelDetailSection.hidden = true;
-            data.currentTravelId = null;
-            data.currentSubsectionFilter = null;
-            navHome.click();
-        });
-
-        // RENDER SOTTOSEZIONI (TABS)
-        function renderSubsectionTabs(travel) {
-            subsectionTabsDiv.innerHTML = '';
-
-            // Bottone "Tutti"
-            const allBtn = document.createElement('button');
-            allBtn.className = 'subsection-tab';
-            allBtn.type = 'button';
-            allBtn.textContent = 'Tutti';
-            allBtn.setAttribute('role', 'tab');
-            allBtn.tabIndex = 0;
-            if (data.currentSubsectionFilter === null) {
-                allBtn.classList.add('active');
-            }
-            allBtn.addEventListener('click', () => {
-                data.currentSubsectionFilter = null;
-                renderSubsectionTabs(travel);
-                renderItemsList(travel);
-            });
-            subsectionTabsDiv.appendChild(allBtn);
-
-            if (travel.subsections.length === 0) {
-                const noSubs = document.createElement('p');
-                noSubs.textContent = 'Nessuna sottosezione presente.';
-                subsectionTabsDiv.appendChild(noSubs);
-                sectionSelectBtn.textContent = 'Nessuna sottosezione';
-                sectionSelectBtn.disabled = true;
-                return;
-            }
-
-            sectionSelectBtn.disabled = false;
-            sectionSelectBtn.textContent = 'Seleziona sottosezione';
-            delete sectionSelectBtn.dataset.selectedId;
-
-            for (const sub of travel.subsections) {
-                const wrapper = document.createElement('span');
-                wrapper.style.display = 'inline-flex';
-                wrapper.style.alignItems = 'center';
-
-                const btn = document.createElement('button');
-                btn.className = 'subsection-tab';
-                btn.type = 'button';
-                btn.setAttribute('role', 'tab');
-                btn.tabIndex = 0;
-                if (data.currentSubsectionFilter === sub.id) {
-                    btn.classList.add('active');
-                }
-
-                // Conteggio oggetti per sottosezione
-                const itemsInSub = travel.items.filter(i => i.subsection === sub.id);
-                const checkedCount = itemsInSub.filter(i => i.checked).length;
-                const totalCount = itemsInSub.length;
-
-                btn.textContent = `${sub.emoji || '📁'} ${sub.name}`;
-                if (totalCount > 0) {
-                    btn.textContent += ` (${checkedCount}/${totalCount})`;
-                }
-
-                btn.addEventListener('click', () => {
-                    data.currentSubsectionFilter = sub.id;
-                    renderSubsectionTabs(travel);
-                    renderItemsList(travel);
-                });
-                wrapper.appendChild(btn);
-
-                // Bottone elimina sezione
-                const delBtn = document.createElement('button');
-                delBtn.title = 'Elimina sottosezione';
-                delBtn.innerHTML = '🗑️';
-                delBtn.style.marginLeft = '2px';
-                delBtn.style.background = 'none';
-                delBtn.style.border = 'none';
-                delBtn.style.cursor = 'pointer';
-                delBtn.style.fontSize = '16px';
-                delBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    if (confirm(`Eliminare la sottosezione "${sub.name}"? Verranno eliminati anche tutti gli oggetti associati.`)) {
-                        // Elimina sottosezione
-                        travel.subsections = travel.subsections.filter(s => s.id !== sub.id);
-                        // Elimina oggetti associati
-                        travel.items = travel.items.filter(i => i.subsection !== sub.id);
-                        saveData();
-                        // Se era selezionata, torna a "Tutti"
-                        if (data.currentSubsectionFilter === sub.id) {
-                            data.currentSubsectionFilter = null;
-                        }
-                        renderSubsectionTabs(travel);
-                        renderItemsList(travel);
-                    }
-                });
-                wrapper.appendChild(delBtn);
-
-                subsectionTabsDiv.appendChild(wrapper);
-            }
-        }
-
-        // SEZIONE SELECT PER OGGETTI
-        sectionSelectBtn.addEventListener('click', () => {
-            if (sectionListDiv.classList.contains('active')) {
-                sectionListDiv.classList.remove('active');
-                sectionSelectWrapper.setAttribute('aria-expanded', 'false');
-            } else {
-                // Carico sezioni nella lista
-                const travel = data.travels.find(t => t.id === data.currentTravelId);
-                if (!travel) return;
-                sectionListDiv.innerHTML = '';
-                for (const sub of travel.subsections) {
-                    const div = document.createElement('div');
-                    div.tabIndex = 0;
-                    div.textContent = `${sub.emoji || '📁'} ${sub.name}`;
-                    div.dataset.id = sub.id;
-                    div.addEventListener('click', () => {
-                        sectionSelectBtn.textContent = div.textContent;
-                        sectionSelectBtn.dataset.selectedId = sub.id;
-                        sectionListDiv.classList.remove('active');
-                        sectionSelectWrapper.setAttribute('aria-expanded', 'false');
-                    });
-                    div.addEventListener('keydown', e => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            div.click();
-                        }
-                    });
-                    sectionListDiv.appendChild(div);
-                }
-                sectionListDiv.classList.add('active');
-                sectionSelectWrapper.setAttribute('aria-expanded', 'true');
-                sectionListDiv.focus();
-            }
-        });
-
-        // AGGIUNTA OGGETTO
-        addItemForm.addEventListener('submit', e => {
-            e.preventDefault();
-            const travel = data.travels.find(t => t.id === data.currentTravelId);
-            if (!travel) return;
-
-            const itemName = newItemNameInput.value.trim();
-            const selectedSubId = sectionSelectBtn.dataset.selectedId;
-
-            if (!itemName) {
-                alert('Nome oggetto è obbligatorio.');
-                return;
-            }
-            if (!selectedSubId) {
-                alert('Seleziona una sottosezione per l\'oggetto.');
-                return;
-            }
-
-            // Aggiungo oggetto
-            travel.items.push({
-                id: generateId(),
-                name: itemName,
-                subsection: selectedSubId,
-                addedAt: new Date().toISOString(),
-                checked: false // <--- AGGIUNTO QUI
-            });
-
-            saveData();
-            renderItemsList(travel);
-
-            addItemForm.reset();
-            sectionSelectBtn.textContent = 'Seleziona sottosezione';
-            delete sectionSelectBtn.dataset.selectedId;
-        });
-
-        // RENDER LISTA OGGETTI (ORDINATI)
-        function renderItemsList(travel) {
-            itemsListDiv.innerHTML = '';
-
-            let itemsToShow = travel.items;
-
-            if (data.currentSubsectionFilter !== null) {
-                itemsToShow = itemsToShow.filter(i => i.subsection === data.currentSubsectionFilter);
-            }
-
-            if (itemsToShow.length === 0) {
-                itemsListDiv.innerHTML = '<p>Nessun oggetto.</p>';
-                return;
-            }
-
-            // Ordino alfabeticamente per nome, poi per aggiunta
-            itemsToShow.sort((a, b) => {
-                const nameA = a.name.toLowerCase();
-                const nameB = b.name.toLowerCase();
-                if (nameA < nameB) return -1;
-                if (nameA > nameB) return 1;
-                return new Date(a.addedAt) - new Date(b.addedAt);
-            });
-
-            for (const item of itemsToShow) {
-                const div = document.createElement('div');
-                div.className = 'item';
-
-                // Checkbox per spuntare
-                const checkbox = document.createElement('input');
-                checkbox.type = 'checkbox';
-                checkbox.checked = !!item.checked;
-                checkbox.style.marginRight = '8px';
-                checkbox.addEventListener('change', () => {
-                    item.checked = checkbox.checked;
-                    saveData();
-                    renderSubsectionTabs(travel); // aggiorna conteggio
-                });
-                div.appendChild(checkbox);
-
-                // Emoji sottosezione se siamo nella vista "Tutti"
-                let emoji = '';
-                if (data.currentSubsectionFilter === null) {
-                    const sub = travel.subsections.find(s => s.id === item.subsection);
-                    emoji = sub ? (sub.emoji || '📁') + ' ' : '';
-                }
-
-                const span = document.createElement('span');
-                span.textContent = emoji + item.name;
-                div.appendChild(span);
-
-                const delBtn = document.createElement('button');
-                delBtn.title = 'Elimina oggetto';
-                delBtn.innerHTML = '🗑️';
-                delBtn.addEventListener('click', () => {
-                    travel.items = travel.items.filter(i => i.id !== item.id);
-                    saveData();
-                    renderItemsList(travel);
-                    renderSubsectionTabs(travel); // aggiorna conteggio
-                });
-                div.appendChild(delBtn);
-
-                itemsListDiv.appendChild(div);
-            }
-        }
-
-        // AGGIUNGI SOTTOSEZIONE
-        addSubsectionForm.addEventListener('submit', e => {
-            e.preventDefault();
-            const travel = data.travels.find(t => t.id === data.currentTravelId);
-            if (!travel) return;
-            const subName = newSubsectionNameInput.value.trim();
-            const subEmoji = newSubsectionEmojiInput.value.trim() || '📁';
-
-            if (!subName) {
-                alert('Nome sottosezione obbligatorio.');
-                return;
-            }
-
-            travel.subsections.push({
-                id: generateId(),
-                name: subName,
-                emoji: subEmoji,
-            });
-
-            saveData();
-            renderSubsectionTabs(travel);
-            addSubsectionForm.reset();
-        });
-
-        // MODALE MODIFICA VIAGGIO
-        function openEditTravelModal(id) {
-            const travel = data.travels.find(t => t.id === id);
-            if (!travel) return;
-
-            // Compilo il modulo con i dati del viaggio
-            editTravelName.value = travel.name;
-            editTravelDate.value = travel.date.split('T')[0];
-            editTravelEndDate.value = travel.endDate ? travel.endDate.split('T')[0] : '';
-            editTravelEmoji.value = travel.emoji.replace(' ', '');
-
-            editTravelModal.classList.add('active');
-            editTravelModal.setAttribute('aria-hidden', 'false');
-            editTravelModal.querySelector('input').focus();
-        }
-
-        // CHIUDI MODALE
-        cancelEditBtn.addEventListener('click', () => {
-            editTravelModal.classList.remove('active');
-            editTravelModal.setAttribute('aria-hidden', 'true');
-        });
-
-        // SALVA MODIFICA VIAGGIO
-        editTravelForm.addEventListener('submit', e => {
-            e.preventDefault();
-            const travel = data.travels.find(t => t.id === data.currentTravelId);
-            if (!travel) return;
-
-            const name = editTravelName.value.trim();
-            const date = editTravelDate.value;
-            const endDate = editTravelEndDate.value || null;
-            const emoji = editTravelEmoji.value.trim() || '🧳';
-
-            if (!name || !date) {
-                alert('Nome e data di partenza sono obbligatori.');
-                return;
-            }
-
-            // Aggiorno i dati del viaggio
-            travel.name = name;
-            travel.date = date;
-            travel.endDate = endDate;
-            travel.emoji = emoji;
-
-            saveData();
-
-            // Chiudo la modale e aggiorno la lista
-            cancelEditBtn.click();
-            renderTravelList();
-        });
-
-        // INIZIALIZZAZIONE
-        loadData();
-        renderYearFilter();
-        renderTravelList();
-    </script>
+      });
+
+      row.querySelector('.item-del').addEventListener('click', e => {
+        e.stopPropagation();
+        list.items = list.items.filter(i => i.id !== item.id);
+        saveState();
+        renderDetail();
+      });
+
+      group.appendChild(row);
+    });
+    wrapper.appendChild(group);
+  });
+}
+
+// ════════════════ BACK / DELETE ═══════
+document.getElementById('backBtn').addEventListener('click', () => {
+  document.querySelector('.header-gradient').style.background = 'linear-gradient(135deg,#FF6B6B 0%,#FFA62B 100%)';
+  goHome();
+});
+
+document.getElementById('deleteListBtn').addEventListener('click', () => {
+  const list = getCurrentList();
+  if (!list) return;
+  if (confirm(`Eliminare la lista "${list.name}"?`)) {
+    state.lists = state.lists.filter(l => l.id !== list.id);
+    saveState();
+    document.querySelector('.header-gradient').style.background = 'linear-gradient(135deg,#FF6B6B 0%,#FFA62B 100%)';
+    goHome();
+  }
+});
+
+// ════════════════ MODAL HELPERS ═══════
+function openModal(id) { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+// Close on backdrop click
+['modalAddList','modalAddItem'].forEach(id => {
+  document.getElementById(id).addEventListener('click', e => {
+    if (e.target === document.getElementById(id)) closeModal(id);
+  });
+});
+
+// ════════════════ ADD LIST ════════════
+document.getElementById('addListCard').addEventListener('click', () => {
+  buildEmojiPicker();
+  buildColorPicker();
+  document.getElementById('newListName').value = '';
+  openModal('modalAddList');
+  setTimeout(() => document.getElementById('newListName').focus(), 350);
+});
+
+function buildEmojiPicker() {
+  const row = document.getElementById('emojiPicker');
+  row.innerHTML = '';
+  LIST_EMOJIS.forEach((em, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'emoji-pick' + (i === 0 ? ' selected' : '');
+    btn.textContent = em;
+    btn.addEventListener('click', () => {
+      row.querySelectorAll('.emoji-pick').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      state.selectedEmoji = em;
+    });
+    row.appendChild(btn);
+  });
+  state.selectedEmoji = LIST_EMOJIS[0];
+}
+
+function buildColorPicker() {
+  const row = document.getElementById('colorPicker');
+  row.innerHTML = '';
+  LIST_COLORS.forEach((c, i) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'color-dot' + (i === 0 ? ' selected' : '');
+    dot.style.background = `linear-gradient(135deg,${c.from},${c.to})`;
+    dot.addEventListener('click', () => {
+      row.querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected'));
+      dot.classList.add('selected');
+      state.selectedColor = i;
+    });
+    row.appendChild(dot);
+  });
+  state.selectedColor = 0;
+}
+
+document.getElementById('formAddList').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = document.getElementById('newListName').value.trim();
+  if (!name) return;
+  state.lists.push({
+    id: uid(),
+    name,
+    emoji: state.selectedEmoji,
+    colorIdx: state.selectedColor,
+    items: [],
+    createdAt: new Date().toISOString(),
+  });
+  saveState();
+  closeModal('modalAddList');
+  renderHome();
+});
+
+// ════════════════ ADD ITEM ════════════
+document.getElementById('fab').addEventListener('click', () => {
+  buildCatPicker();
+  document.getElementById('newItemName').value = '';
+  document.getElementById('newItemQty').value = '';
+  openModal('modalAddItem');
+  setTimeout(() => document.getElementById('newItemName').focus(), 350);
+});
+
+function buildCatPicker() {
+  const grid = document.getElementById('catPicker');
+  grid.innerHTML = '';
+  CATS.forEach((cat, i) => {
+    const tile = document.createElement('div');
+    tile.className = 'cat-tile' + (i === 0 ? ' selected' : '');
+    tile.style.setProperty('--cat-color', cat.color);
+    if (i === 0) tile.style.borderColor = cat.color;
+    tile.innerHTML = `<span class="tile-emoji">${cat.emoji}</span><div class="tile-name">${cat.name}</div>`;
+    tile.addEventListener('click', () => {
+      grid.querySelectorAll('.cat-tile').forEach(t => {
+        t.classList.remove('selected');
+        t.style.borderColor = 'transparent';
+      });
+      tile.classList.add('selected');
+      tile.style.borderColor = cat.color;
+      state.selectedCat = cat.id;
+    });
+    grid.appendChild(tile);
+  });
+  state.selectedCat = CATS[0].id;
+}
+
+document.getElementById('formAddItem').addEventListener('submit', e => {
+  e.preventDefault();
+  const list = getCurrentList();
+  if (!list) return;
+  const name = document.getElementById('newItemName').value.trim();
+  const qty = document.getElementById('newItemQty').value.trim();
+  if (!name) return;
+  list.items.push({
+    id: uid(),
+    name,
+    qty,
+    cat: state.selectedCat,
+    checked: false,
+    addedAt: new Date().toISOString(),
+  });
+  saveState();
+  closeModal('modalAddItem');
+  renderDetail();
+});
+
+// ════════════════ UTILS ═══════════════
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ════════════════ INIT ════════════════
+loadState();
+checkAuth();
+</script>
 </body>
 </html>
